@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>現場報告書メーカー 画面遷移図</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #d8dee8;
+      --paper: #ffffff;
+      --bg: #eef2f7;
+      --orange: #f97316;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --violet: #6d28d9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    .canvas {
+      width: 1920px;
+      height: 1006px;
+      padding: 44px 78px;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f4f7fb 100%);
+    }
+
+    .top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 40px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      height: 34px;
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #c2410c;
+      padding: 0 14px;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    h1 {
+      margin: 14px 0 0;
+      font-size: 50px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 540px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.7;
+      font-weight: 650;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr 62px 1fr 62px 1fr 62px 1fr;
+      align-items: stretch;
+      gap: 0;
+      height: 540px;
+    }
+
+    .step {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: 0 22px 52px rgba(15, 23, 42, 0.12);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #e8edf4;
+      padding: 18px;
+    }
+
+    .num {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .step:nth-of-type(1) .num {
+      background: var(--orange);
+    }
+
+    .step:nth-of-type(3) .num {
+      background: var(--blue);
+    }
+
+    .step:nth-of-type(5) .num {
+      background: var(--green);
+    }
+
+    .step:nth-of-type(7) .num {
+      background: var(--violet);
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 900;
+    }
+
+    .step-sub {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .shot {
+      height: 286px;
+      margin: 18px;
+      overflow: hidden;
+      border: 1px solid #d6dde8;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .mini-ui {
+      display: grid;
+      gap: 10px;
+      padding: 18px 24px;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      height: 38px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+      color: #334155;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .photo-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .photo {
+      display: grid;
+      height: 84px;
+      place-items: center;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #0369a1;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .photo.after {
+      background: #ecfdf5;
+      color: #166534;
+    }
+
+    .pdf-card {
+      display: grid;
+      height: 286px;
+      margin: 18px;
+      place-items: center;
+      border: 1px solid #d6dde8;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    .pdf-paper {
+      width: 190px;
+      height: 248px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      padding: 22px;
+      box-shadow: 0 16px 34px rgba(15, 23, 42, 0.16);
+    }
+
+    .pdf-title {
+      height: 18px;
+      width: 120px;
+      border-radius: 999px;
+      background: #172033;
+      margin-bottom: 18px;
+    }
+
+    .pdf-line {
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      margin: 10px 0;
+    }
+
+    .pdf-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .pdf-photo {
+      height: 58px;
+      border-radius: 8px;
+      background: #dbeafe;
+    }
+
+    .pdf-photo:last-child {
+      background: #dcfce7;
+    }
+
+    .small-table {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 7px;
+      margin: 12px 0 0;
+      font-size: 8px;
+      font-weight: 750;
+      color: #334155;
+    }
+
+    .small-table span {
+      border: 1px solid #e2e8f0;
+      padding: 4px;
+      background: #f8fafc;
+    }
+
+    .bullets {
+      display: grid;
+      gap: 8px;
+      margin: 0 18px 14px;
+      padding: 0;
+      list-style: none;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.55;
+    }
+
+    .bullets li::before {
+      content: "✓";
+      color: var(--green);
+      margin-right: 6px;
+      font-weight: 900;
+    }
+
+    .arrow {
+      display: grid;
+      place-items: center;
+      color: #94a3b8;
+      font-size: 42px;
+      font-weight: 900;
+    }
+
+    .bottom {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      margin-top: 22px;
+    }
+
+    .note {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border: 1px solid #fed7aa;
+      border-radius: 16px;
+      background: #fff7ed;
+      padding: 20px 24px;
+    }
+
+    .note strong {
+      display: block;
+      color: #9a3412;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .note span {
+      color: #7c2d12;
+      font-size: 15px;
+      font-weight: 650;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #c7d2fe;
+      border-radius: 16px;
+      background: #eef2ff;
+      color: #3730a3;
+      text-align: center;
+      font-size: 20px;
+      line-height: 1.55;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <section class="top">
+      <div>
+        <span class="eyebrow">Claude Codeで作る業務アプリ</span>
+        <h1>現場報告書メーカー<br>画面遷移イメージ</h1>
+      </div>
+      <p class="lead">現場情報を入力し、写真を貼り、A4報告書を確認してPDF出力。APIキーなし・バックエンドなしで動くフロント完結アプリです。</p>
+    </section>
+
+    <section class="flow">
+      <article class="step">
+        <div class="step-header">
+          <div class="num">1</div>
+          <div>
+            <p class="step-title">現場情報を入力</p>
+            <p class="step-sub">現場名・担当者・作業内容</p>
+          </div>
+        </div>
+        <div class="mini-ui">
+          <div class="field">現場名: 渋谷区オフィス清掃</div>
+          <div class="field">作業日: 2026/06/17</div>
+          <div class="field">担当者: 山田 太郎</div>
+          <div class="field" style="height: 92px; align-items: flex-start; padding-top: 12px;">作業内容: 共用部の床清掃、窓ガラス清掃、ゴミ回収を実施</div>
+        </div>
+        <ul class="bullets">
+          <li>入力内容は即時プレビュー反映</li>
+          <li>途中保存はブラウザ内で完結</li>
+        </ul>
+      </article>
+
+      <div class="arrow">→</div>
+
+      <article class="step">
+        <div class="step-header">
+          <div class="num">2</div>
+          <div>
+            <p class="step-title">写真を追加</p>
+            <p class="step-sub">作業前・作業後・補足写真</p>
+          </div>
+        </div>
+        <div class="mini-ui">
+          <div class="photo-row">
+            <div class="photo">作業前<br>入口床に汚れ</div>
+            <div class="photo after">作業後<br>床面洗浄完了</div>
+          </div>
+          <div class="photo-row">
+            <div class="photo" style="background:#fff7ed;color:#9a3412;">補足1<br>窓ガラス清掃</div>
+            <div class="photo" style="background:#f5f3ff;color:#5b21b6;">補足2<br>ゴミ回収完了</div>
+          </div>
+        </div>
+        <ul class="bullets">
+          <li>ドラッグ&ドロップ対応</li>
+          <li>削除ボタン付きで差し替え可能</li>
+        </ul>
+      </article>
+
+      <div class="arrow">→</div>
+
+      <article class="step">
+        <div class="step-header">
+          <div class="num">3</div>
+          <div>
+            <p class="step-title">報告書を確認</p>
+            <p class="step-sub">A4帳票風のプレビュー</p>
+          </div>
+        </div>
+        <div class="shot">
+          <img src="screenshots/pc-full-report-preview.png" alt="報告書プレビュー">
+        </div>
+        <ul class="bullets">
+          <li>作業前後を横並びで比較</li>
+          <li>チェックリストも帳票に反映</li>
+        </ul>
+      </article>
+
+      <div class="arrow">→</div>
+
+      <article class="step">
+        <div class="step-header">
+          <div class="num">4</div>
+          <div>
+            <p class="step-title">PDF出力</p>
+            <p class="step-sub">印刷・共有しやすい形式</p>
+          </div>
+        </div>
+        <div class="pdf-card">
+          <div class="pdf-paper">
+            <div class="pdf-title"></div>
+            <div class="small-table">
+              <span>現場名</span><span>渋谷区オフィス清掃</span>
+              <span>担当者</span><span>山田 太郎</span>
+            </div>
+            <div class="pdf-line" style="width: 88%;"></div>
+            <div class="pdf-line" style="width: 70%;"></div>
+            <div class="pdf-line" style="width: 92%;"></div>
+            <div class="pdf-photos">
+              <div class="pdf-photo"></div>
+              <div class="pdf-photo"></div>
+            </div>
+            <div class="pdf-line" style="width: 84%; margin-top: 20px;"></div>
+            <div class="pdf-line" style="width: 62%;"></div>
+          </div>
+        </div>
+        <ul class="bullets">
+          <li>ブラウザだけでPDF保存</li>
+          <li>Static Siteとして公開可能</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="bottom">
+      <div class="note">
+        <div class="badge">報</div>
+        <div>
+          <strong>完成イメージを先に見せてから、長文プロンプトを渡す構成</strong>
+          <span>note本文では、完成スクショ → 使える業種 → Claude Codeに貼るプロンプト → 研修DM導線の順番で見せます。</span>
+        </div>
+      </div>
+      <div class="cta">現場写真を貼るだけで<br>作業報告書PDFが完成</div>
+    </section>
+  </main>
+</body>
+</html>

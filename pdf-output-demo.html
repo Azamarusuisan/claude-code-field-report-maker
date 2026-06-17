@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF出力イメージ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #162033;
+      letter-spacing: 0;
+    }
+
+    .canvas {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      gap: 52px;
+      width: 1920px;
+      height: 1006px;
+      padding: 62px 78px;
+      background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+    }
+
+    .copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      height: 42px;
+      border: 1px solid #fed7aa;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #c2410c;
+      padding: 0 18px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    h1 {
+      margin: 28px 0 0;
+      font-size: 64px;
+      line-height: 1.16;
+      letter-spacing: 0;
+      font-weight: 950;
+    }
+
+    .lead {
+      margin: 26px 0 0;
+      color: #475569;
+      font-size: 25px;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 14px;
+      margin: 36px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 22px;
+      line-height: 1.45;
+      font-weight: 850;
+    }
+
+    .checklist li {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .checklist li::before {
+      content: "✓";
+      display: grid;
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 50%;
+      background: #16a34a;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 950;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      width: max-content;
+      max-width: 680px;
+      min-height: 58px;
+      margin-top: 42px;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      padding: 0 18px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.08);
+      color: #334155;
+      font-size: 18px;
+      font-weight: 850;
+    }
+
+    .pdf-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 10px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 950;
+    }
+
+    .viewer {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid #d4dbe6;
+      border-radius: 22px;
+      background: #ffffff;
+      box-shadow: 0 32px 84px rgba(15, 23, 42, 0.18);
+    }
+
+    .viewer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 0 22px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+
+    .dot:nth-child(1) {
+      background: #fb7185;
+    }
+
+    .dot:nth-child(2) {
+      background: #fbbf24;
+    }
+
+    .dot:nth-child(3) {
+      background: #34d399;
+    }
+
+    .viewer-title {
+      color: #334155;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .viewer-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .viewer-button {
+      height: 34px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      padding: 0 12px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 34px;
+    }
+
+    .viewer-body {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      height: 878px;
+      background: #e5e7eb;
+    }
+
+    .thumbs {
+      border-right: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      padding: 22px;
+    }
+
+    .thumb {
+      width: 96px;
+      height: 136px;
+      border: 3px solid #f97316;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .thumb-label {
+      margin-top: 10px;
+      text-align: center;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .page-wrap {
+      display: grid;
+      place-items: center;
+      padding: 42px;
+    }
+
+    .page {
+      width: 640px;
+      height: 828px;
+      overflow: hidden;
+      border: 1px solid #cfd8e3;
+      background: #fff;
+      box-shadow: 0 28px 66px rgba(15, 23, 42, 0.22);
+    }
+
+    .page img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <section class="copy">
+      <span class="badge">PDF出力イメージ</span>
+      <h1>作業報告書が<br>そのままPDFで<br>保存できます</h1>
+      <p class="lead">入力した現場情報、作業前後写真、チェックリスト、報告コメントをA4報告書としてまとめます。</p>
+      <ul class="checklist">
+        <li>A4縦向きの報告書レイアウト</li>
+        <li>作業前・作業後写真を横並びで比較</li>
+        <li>顧客提出・社内共有に使いやすい形式</li>
+        <li>ブラウザだけでPDF保存</li>
+      </ul>
+      <div class="file-chip">
+        <span class="pdf-icon">PDF</span>
+        <span>現場報告書_渋谷区オフィス清掃_2026-06-17.pdf</span>
+      </div>
+    </section>
+
+    <section class="viewer" aria-label="PDF viewer mock">
+      <div class="viewer-top">
+        <div class="dots">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <div class="viewer-title">現場報告書_渋谷区オフィス清掃_2026-06-17.pdf</div>
+        <div class="viewer-actions">
+          <span class="viewer-button">共有</span>
+          <span class="viewer-button">印刷</span>
+          <span class="viewer-button">保存</span>
+        </div>
+      </div>
+      <div class="viewer-body">
+        <aside class="thumbs">
+          <div class="thumb"></div>
+          <div class="thumb-label">1 / 1</div>
+        </aside>
+        <div class="page-wrap">
+          <div class="page">
+            <img src="screenshots/pc-full-report-preview.png" alt="作業報告書PDF">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
